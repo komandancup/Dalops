@@ -1,0 +1,16 @@
+{
+  "name": "warung-nasi-kuning-live",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node test/browser.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/lilita-one": "^6.0.0",
+    "esbuild": "^0.25.0",
+    "three": "^0.188.0"
+  }
+}

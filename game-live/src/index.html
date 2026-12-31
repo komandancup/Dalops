@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warung Nasi Kuning LIVE</title>
+<style>
+@font-face { font-family: "Lilita One"; src: url(data:font/woff2;base64,/*FONT*/) format("woff2"); }
+:root { --kunyit:#f7b916; --sambal:#b92c1a; --daun:#1f5130; --krem:#fff6e0; --arang:#2a1a10; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #14251a; overflow: hidden; }
+#stage { position: absolute; inset: 0; margin: auto; aspect-ratio: 9/16; width: min(100vw, 56.25vh); overflow: hidden;
+  container-type: inline-size; font-family: system-ui, "Segoe UI", sans-serif; color: var(--arang); }
+canvas { display: block; width: 100%; height: 100%; }
+#labels { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 1cqw; max-width: 27cqw; padding: .5cqw 1.4cqw;
+  border-radius: 9cqw; background: var(--krem); font-size: 3cqw; font-weight: 700; line-height: 1.4; box-shadow: 0 .4cqw 1cqw #2a1a1044; }
+.tag img { width: 4.6cqw; height: 4.6cqw; border-radius: 50%; margin-left: -.9cqw; flex: none; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tag b { color: var(--sambal); flex: none; }
+.tag.vip { background: var(--kunyit); max-width: 34cqw; font-size: 3.5cqw; }
+.tag.vip::before { content: "👑"; }
+.tag.bye { opacity: .55; }
+.tag.bye b { display: none; }
+/* Bagian atas dan bawah dikosongkan karena tertutup tampilan TikTok. */
+#hud { position: absolute; top: 10%; left: 4cqw; right: 4cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqw; pointer-events: none; }
+#cta { grid-column: 1/-1; text-align: center; background: var(--sambal); color: var(--krem); font: 6.1cqw/1.15 "Lilita One"; padding: 1.8cqw 2cqw; border-radius: 2.4cqw; }
+#cta em { font-style: normal; color: #ffd45c; }
+.card { background: #fff6e0ee; border-radius: 2.4cqw; padding: 1cqw 2.2cqw; font-size: 2.8cqw; line-height: 1.35; font-weight: 600; min-width: 0; }
+.row { display: flex; justify-content: space-between; gap: 2cqw; font-variant-numeric: tabular-nums; }
+.row b { font-family: "Lilita One"; font-weight: 400; font-size: 1.15em; }
+#bar { height: 1.8cqw; border-radius: 2cqw; background: #2a1a1022; overflow: hidden; margin: .8cqw 0 .2cqw; }
+#fill { height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--kunyit), #e4501f); }
+#banner { position: absolute; top: 39%; left: 5cqw; right: 5cqw; text-align: center; background: var(--kunyit); border: 1cqw solid var(--sambal); border-radius: 4cqw;
+  padding: 3cqw; opacity: 0; transform: scale(.6) rotate(-3deg); transition: transform .3s cubic-bezier(.2,1.6,.4,1), opacity .2s; pointer-events: none; z-index: 2; }
+#banner.on { opacity: 1; transform: rotate(-2deg); }
+#bannerName { font: 9cqw/1.1 "Lilita One", system-ui; color: var(--sambal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bannerText { font-size: 4cqw; font-weight: 700; }
+#status { position: absolute; bottom: 1.5cqw; left: 0; right: 0; text-align: center; font-size: 2.6cqw; font-weight: 600; color: var(--daun); }
+#start { position: absolute; inset: 0; display: grid; align-content: center; gap: 3.5cqw; padding: 9cqw; background: #1f5130; color: var(--krem); font-size: 4cqw; line-height: 1.5; z-index: 3; }
+#start h1 { font: 13cqw/1 "Lilita One"; color: var(--kunyit); text-wrap: balance; }
+#start button { font: 6cqw "Lilita One"; padding: 3.4cqw; border: 0; border-radius: 3cqw; cursor: pointer; background: var(--kunyit); color: var(--arang); }
+#start button + button { background: transparent; color: var(--krem); box-shadow: inset 0 0 0 .5cqw var(--krem); }
+#start button:focus-visible { outline: .8cqw solid #fff; outline-offset: .6cqw; }
+#start small { font-size: 3.2cqw; opacity: .85; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #banner { transition: none; } }
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="Warung nasi kuning 3D"></canvas>
+  <div id="labels"></div>
+  <section id="hud">
+    <div id="cta">Komen <em>“nasi kuning satu”</em></div>
+    <div class="card">
+      <div class="row"><span>Terjual</span><b id="sold">0</b></div>
+      <div class="row"><span>Antrean</span><b id="waiting">0</b></div>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="heat"></div>
+    </div>
+    <div class="card" id="top"></div>
+  </section>
+  <div id="banner"><div id="bannerName"></div><div id="bannerText"></div></div>
+  <div id="status"></div>
+  <section id="start">
+    <h1>Warung Nasi Kuning</h1>
+    <p>Buka TikFinity dan sambungkan ke akun TikTok kamu dulu, lalu mulai live.</p>
+    <button id="goLive">Mulai live</button>
+    <button id="goSim">Coba simulasi</button>
+    <small>Saat bermain: tekan M untuk suara mati atau hidup, R untuk mengulang skor dari nol.</small>
+  </section>
+</main>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>
